@@ -1,0 +1,8 @@
+dist/
+__pycache__/
+.pytest_cache/
+.venv/
+progress.json
+attempts.json
+notes/tutor-state.md
+.env

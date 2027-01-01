@@ -1,0 +1,21 @@
+name: check
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      # Teacher copy: audit the course. Student copy (no teacher folder): check the student's own work.
+      - name: Audit the course
+        if: hashFiles('teacher/**') != ''
+        run: |
+          python tools/ste_lint.py $(find lessons teacher -name README.md -o -name NOTES.md)
+          python tools/audit.py --jobs 2
+      - name: Check my lessons
+        if: hashFiles('teacher/**') == ''
+        run: python go.py ci

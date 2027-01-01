@@ -1,0 +1,88 @@
+-- selftest.sql for the SQL test-out (SQL Server 2017, temporary tables only).
+-- First run your testout/work.sql. Then run THIS file in the SAME query window.
+-- It compares totals. It does not contain the answers. Copy the whole last grid.
+SET NOCOUNT ON;
+DROP TABLE IF EXISTS #Report;
+CREATE TABLE #Report (Task INT, Status VARCHAR(7));
+
+IF OBJECT_ID('tempdb..#T1') IS NULL
+    INSERT INTO #Report VALUES (1, 'NOT RUN');
+ELSE
+BEGIN TRY
+    EXEC sp_executesql N'DECLARE @f VARCHAR(600); SELECT @f = CONCAT(CONVERT(VARCHAR(40), COUNT(*)), ''|'', CONVERT(VARCHAR(40), COUNT([OrderID])), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([OrderID] AS BIGINT)) AS DECIMAL(28, 2))), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([OrderID] AS BIGINT) * CAST([OrderID] AS BIGINT)) AS DECIMAL(38, 2))), ''|'', CONVERT(VARCHAR(40), COUNT([CustomerID])), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([CustomerID] AS BIGINT)) AS DECIMAL(28, 2))), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([CustomerID] AS BIGINT) * CAST([OrderID] AS BIGINT)) AS DECIMAL(38, 2))), ''|'', CONVERT(VARCHAR(40), COUNT([Amount])), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([Amount] AS DECIMAL(18, 2))) AS DECIMAL(28, 2))), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([Amount] AS DECIMAL(18, 2)) * CAST([OrderID] AS BIGINT)) AS DECIMAL(38, 2)))) FROM #T1; INSERT INTO #Report VALUES (1, CASE WHEN @f = ''2202|2202|111193880.00|7447866420384.00|2202|551922.00|27854778776.00|2202|1051245.60|53091957942.08'' THEN ''PASS'' ELSE ''FAIL'' END);';
+END TRY
+BEGIN CATCH
+    INSERT INTO #Report VALUES (1, 'FAIL');
+END CATCH;
+
+IF OBJECT_ID('tempdb..#T2') IS NULL
+    INSERT INTO #Report VALUES (2, 'NOT RUN');
+ELSE
+BEGIN TRY
+    EXEC sp_executesql N'DECLARE @f VARCHAR(600); SELECT @f = CONCAT(CONVERT(VARCHAR(40), COUNT(*)), ''|'', CONVERT(VARCHAR(40), COUNT([OrderID])), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([OrderID] AS BIGINT)) AS DECIMAL(28, 2))), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([OrderID] AS BIGINT) * CAST([OrderID] AS BIGINT)) AS DECIMAL(38, 2))), ''|'', CONVERT(VARCHAR(40), COUNT([Amount])), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([Amount] AS DECIMAL(18, 2))) AS DECIMAL(28, 2))), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([Amount] AS DECIMAL(18, 2)) * CAST([OrderID] AS BIGINT)) AS DECIMAL(38, 2)))) FROM #T2; INSERT INTO #Report VALUES (2, CASE WHEN @f = ''20|20|945920.00|61250260820.00|20|10090.40|477231103.40'' THEN ''PASS'' ELSE ''FAIL'' END);';
+END TRY
+BEGIN CATCH
+    INSERT INTO #Report VALUES (2, 'FAIL');
+END CATCH;
+
+IF OBJECT_ID('tempdb..#T3') IS NULL
+    INSERT INTO #Report VALUES (3, 'NOT RUN');
+ELSE
+BEGIN TRY
+    EXEC sp_executesql N'DECLARE @f VARCHAR(600); SELECT @f = CONCAT(CONVERT(VARCHAR(40), COUNT(*)), ''|'', CONVERT(VARCHAR(40), COUNT([ShipmentID])), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([ShipmentID] AS BIGINT)) AS DECIMAL(28, 2))), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([ShipmentID] AS BIGINT) * CAST([ShipmentID] AS BIGINT)) AS DECIMAL(38, 2))), ''|'', CONVERT(VARCHAR(40), COUNT([Carrier])), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST(1 * UNICODE(LOWER(SUBSTRING(CONCAT([Carrier], ''..........''), 1, 1))) + 2 * UNICODE(LOWER(SUBSTRING(CONCAT([Carrier], ''..........''), 2, 1))) + 3 * UNICODE(LOWER(SUBSTRING(CONCAT([Carrier], ''..........''), 3, 1))) + 4 * UNICODE(LOWER(SUBSTRING(CONCAT([Carrier], ''..........''), 4, 1))) + 5 * UNICODE(LOWER(SUBSTRING(CONCAT([Carrier], ''..........''), 5, 1))) + 6 * UNICODE(LOWER(SUBSTRING(CONCAT([Carrier], ''..........''), 6, 1))) + 7 * UNICODE(LOWER(SUBSTRING(CONCAT([Carrier], ''..........''), 7, 1))) + 8 * UNICODE(LOWER(SUBSTRING(CONCAT([Carrier], ''..........''), 8, 1))) + 9 * UNICODE(LOWER(SUBSTRING(CONCAT([Carrier], ''..........''), 9, 1))) + 10 * UNICODE(LOWER(SUBSTRING(CONCAT([Carrier], ''..........''), 10, 1))) + 100000 * LEN([Carrier]) AS BIGINT)) AS DECIMAL(28, 2))), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST(1 * UNICODE(LOWER(SUBSTRING(CONCAT([Carrier], ''..........''), 1, 1))) + 2 * UNICODE(LOWER(SUBSTRING(CONCAT([Carrier], ''..........''), 2, 1))) + 3 * UNICODE(LOWER(SUBSTRING(CONCAT([Carrier], ''..........''), 3, 1))) + 4 * UNICODE(LOWER(SUBSTRING(CONCAT([Carrier], ''..........''), 4, 1))) + 5 * UNICODE(LOWER(SUBSTRING(CONCAT([Carrier], ''..........''), 5, 1))) + 6 * UNICODE(LOWER(SUBSTRING(CONCAT([Carrier], ''..........''), 6, 1))) + 7 * UNICODE(LOWER(SUBSTRING(CONCAT([Carrier], ''..........''), 7, 1))) + 8 * UNICODE(LOWER(SUBSTRING(CONCAT([Carrier], ''..........''), 8, 1))) + 9 * UNICODE(LOWER(SUBSTRING(CONCAT([Carrier], ''..........''), 9, 1))) + 10 * UNICODE(LOWER(SUBSTRING(CONCAT([Carrier], ''..........''), 10, 1))) + 100000 * LEN([Carrier]) AS BIGINT) * CAST([ShipmentID] AS BIGINT)) AS DECIMAL(38, 2)))) FROM #T3; INSERT INTO #Report VALUES (3, CASE WHEN @f = ''533|533|2666030.00|17771139500.00|533|268636869.00|1343375869680.00'' THEN ''PASS'' ELSE ''FAIL'' END);';
+END TRY
+BEGIN CATCH
+    INSERT INTO #Report VALUES (3, 'FAIL');
+END CATCH;
+
+IF OBJECT_ID('tempdb..#T4') IS NULL
+    INSERT INTO #Report VALUES (4, 'NOT RUN');
+ELSE
+BEGIN TRY
+    EXEC sp_executesql N'DECLARE @f VARCHAR(600); SELECT @f = CONCAT(CONVERT(VARCHAR(40), COUNT(*)), ''|'', CONVERT(VARCHAR(40), COUNT([CustomerID])), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([CustomerID] AS BIGINT)) AS DECIMAL(28, 2))), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([CustomerID] AS BIGINT) * CAST([CustomerID] AS BIGINT)) AS DECIMAL(38, 2))), ''|'', CONVERT(VARCHAR(40), COUNT([Orders])), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([Orders] AS BIGINT)) AS DECIMAL(28, 2))), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([Orders] AS BIGINT) * CAST([CustomerID] AS BIGINT)) AS DECIMAL(38, 2))), ''|'', CONVERT(VARCHAR(40), COUNT([TotalAmount])), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([TotalAmount] AS DECIMAL(18, 2))) AS DECIMAL(28, 2))), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([TotalAmount] AS DECIMAL(18, 2)) * CAST([CustomerID] AS BIGINT)) AS DECIMAL(38, 2)))) FROM #T4; INSERT INTO #Report VALUES (4, CASE WHEN @f = ''400|400|405700.00|544556200.00|400|20000.00|20285000.00|400|5249950.00|5324585750.00'' THEN ''PASS'' ELSE ''FAIL'' END);';
+END TRY
+BEGIN CATCH
+    INSERT INTO #Report VALUES (4, 'FAIL');
+END CATCH;
+
+IF OBJECT_ID('tempdb..#T5') IS NULL
+    INSERT INTO #Report VALUES (5, 'NOT RUN');
+ELSE
+BEGIN TRY
+    EXEC sp_executesql N'DECLARE @f VARCHAR(600); SELECT @f = CONCAT(CONVERT(VARCHAR(40), COUNT(*)), ''|'', CONVERT(VARCHAR(40), COUNT([Country])), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST(1 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 1, 1))) + 2 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 2, 1))) + 3 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 3, 1))) + 4 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 4, 1))) + 5 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 5, 1))) + 6 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 6, 1))) + 7 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 7, 1))) + 8 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 8, 1))) + 9 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 9, 1))) + 10 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 10, 1))) + 100000 * LEN([Country]) AS BIGINT)) AS DECIMAL(28, 2))), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST(1 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 1, 1))) + 2 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 2, 1))) + 3 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 3, 1))) + 4 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 4, 1))) + 5 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 5, 1))) + 6 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 6, 1))) + 7 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 7, 1))) + 8 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 8, 1))) + 9 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 9, 1))) + 10 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 10, 1))) + 100000 * LEN([Country]) AS BIGINT) * CAST(1 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 1, 1))) + 2 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 2, 1))) + 3 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 3, 1))) + 4 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 4, 1))) + 5 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 5, 1))) + 6 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 6, 1))) + 7 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 7, 1))) + 8 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 8, 1))) + 9 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 9, 1))) + 10 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 10, 1))) + 100000 * LEN([Country]) AS BIGINT)) AS DECIMAL(38, 2))), ''|'', CONVERT(VARCHAR(40), COUNT([Orders])), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([Orders] AS BIGINT)) AS DECIMAL(28, 2))), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([Orders] AS BIGINT) * CAST(1 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 1, 1))) + 2 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 2, 1))) + 3 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 3, 1))) + 4 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 4, 1))) + 5 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 5, 1))) + 6 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 6, 1))) + 7 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 7, 1))) + 8 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 8, 1))) + 9 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 9, 1))) + 10 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 10, 1))) + 100000 * LEN([Country]) AS BIGINT)) AS DECIMAL(38, 2))), ''|'', CONVERT(VARCHAR(40), COUNT([TotalAmount])), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([TotalAmount] AS DECIMAL(18, 2))) AS DECIMAL(28, 2))), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([TotalAmount] AS DECIMAL(18, 2)) * CAST(1 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 1, 1))) + 2 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 2, 1))) + 3 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 3, 1))) + 4 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 4, 1))) + 5 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 5, 1))) + 6 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 6, 1))) + 7 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 7, 1))) + 8 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 8, 1))) + 9 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 9, 1))) + 10 * UNICODE(LOWER(SUBSTRING(CONCAT([Country], ''..........''), 10, 1))) + 100000 * LEN([Country]) AS BIGINT)) AS DECIMAL(38, 2)))) FROM #T5; INSERT INTO #Report VALUES (5, CASE WHEN @f = ''5|5|2517711.00|1408613252919.00|5|20998.00|10573178748.00|5|9501595.00|4784382349683.00'' THEN ''PASS'' ELSE ''FAIL'' END);';
+END TRY
+BEGIN CATCH
+    INSERT INTO #Report VALUES (5, 'FAIL');
+END CATCH;
+
+IF OBJECT_ID('tempdb..#T6') IS NULL
+    INSERT INTO #Report VALUES (6, 'NOT RUN');
+ELSE
+BEGIN TRY
+    EXEC sp_executesql N'DECLARE @f VARCHAR(600); SELECT @f = CONCAT(CONVERT(VARCHAR(40), COUNT(*)), ''|'', CONVERT(VARCHAR(40), COUNT([CustomerID])), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([CustomerID] AS BIGINT)) AS DECIMAL(28, 2))), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([CustomerID] AS BIGINT) * CAST([CustomerID] AS BIGINT)) AS DECIMAL(38, 2))), ''|'', CONVERT(VARCHAR(40), COUNT([TotalAmount])), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([TotalAmount] AS DECIMAL(18, 2))) AS DECIMAL(28, 2))), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([TotalAmount] AS DECIMAL(18, 2)) * CAST([CustomerID] AS BIGINT)) AS DECIMAL(38, 2)))) FROM #T6; INSERT INTO #Report VALUES (6, CASE WHEN @f = ''1000|1000|1003500.00|1339839500.00|1000|12999750.00|13045346000.00'' THEN ''PASS'' ELSE ''FAIL'' END);';
+END TRY
+BEGIN CATCH
+    INSERT INTO #Report VALUES (6, 'FAIL');
+END CATCH;
+
+IF OBJECT_ID('tempdb..#T7') IS NULL
+    INSERT INTO #Report VALUES (7, 'NOT RUN');
+ELSE
+BEGIN TRY
+    EXEC sp_executesql N'DECLARE @f VARCHAR(600); SELECT @f = CONCAT(CONVERT(VARCHAR(40), COUNT(*)), ''|'', CONVERT(VARCHAR(40), COUNT([OrderID])), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([OrderID] AS BIGINT)) AS DECIMAL(28, 2))), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([OrderID] AS BIGINT) * CAST([OrderID] AS BIGINT)) AS DECIMAL(38, 2))), ''|'', CONVERT(VARCHAR(40), COUNT([Status])), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST(1 * UNICODE(LOWER(SUBSTRING(CONCAT([Status], ''..........''), 1, 1))) + 2 * UNICODE(LOWER(SUBSTRING(CONCAT([Status], ''..........''), 2, 1))) + 3 * UNICODE(LOWER(SUBSTRING(CONCAT([Status], ''..........''), 3, 1))) + 4 * UNICODE(LOWER(SUBSTRING(CONCAT([Status], ''..........''), 4, 1))) + 5 * UNICODE(LOWER(SUBSTRING(CONCAT([Status], ''..........''), 5, 1))) + 6 * UNICODE(LOWER(SUBSTRING(CONCAT([Status], ''..........''), 6, 1))) + 7 * UNICODE(LOWER(SUBSTRING(CONCAT([Status], ''..........''), 7, 1))) + 8 * UNICODE(LOWER(SUBSTRING(CONCAT([Status], ''..........''), 8, 1))) + 9 * UNICODE(LOWER(SUBSTRING(CONCAT([Status], ''..........''), 9, 1))) + 10 * UNICODE(LOWER(SUBSTRING(CONCAT([Status], ''..........''), 10, 1))) + 100000 * LEN([Status]) AS BIGINT)) AS DECIMAL(28, 2))), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST(1 * UNICODE(LOWER(SUBSTRING(CONCAT([Status], ''..........''), 1, 1))) + 2 * UNICODE(LOWER(SUBSTRING(CONCAT([Status], ''..........''), 2, 1))) + 3 * UNICODE(LOWER(SUBSTRING(CONCAT([Status], ''..........''), 3, 1))) + 4 * UNICODE(LOWER(SUBSTRING(CONCAT([Status], ''..........''), 4, 1))) + 5 * UNICODE(LOWER(SUBSTRING(CONCAT([Status], ''..........''), 5, 1))) + 6 * UNICODE(LOWER(SUBSTRING(CONCAT([Status], ''..........''), 6, 1))) + 7 * UNICODE(LOWER(SUBSTRING(CONCAT([Status], ''..........''), 7, 1))) + 8 * UNICODE(LOWER(SUBSTRING(CONCAT([Status], ''..........''), 8, 1))) + 9 * UNICODE(LOWER(SUBSTRING(CONCAT([Status], ''..........''), 9, 1))) + 10 * UNICODE(LOWER(SUBSTRING(CONCAT([Status], ''..........''), 10, 1))) + 100000 * LEN([Status]) AS BIGINT) * CAST([OrderID] AS BIGINT)) AS DECIMAL(38, 2))), ''|'', CONVERT(VARCHAR(40), COUNT([Amount])), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([Amount] AS DECIMAL(18, 2))) AS DECIMAL(28, 2))), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([Amount] AS DECIMAL(18, 2)) * CAST([OrderID] AS BIGINT)) AS DECIMAL(38, 2)))) FROM #T7; INSERT INTO #Report VALUES (7, CASE WHEN @f = ''4500|4500|224975000.00|14997499992500.00|4500|3219086500.00|160940034241000.00|4500|1147250.00|57656130225.00'' THEN ''PASS'' ELSE ''FAIL'' END);';
+END TRY
+BEGIN CATCH
+    INSERT INTO #Report VALUES (7, 'FAIL');
+END CATCH;
+
+IF OBJECT_ID('tempdb..#T8') IS NULL
+    INSERT INTO #Report VALUES (8, 'NOT RUN');
+ELSE
+BEGIN TRY
+    EXEC sp_executesql N'DECLARE @f VARCHAR(600); SELECT @f = CONCAT(CONVERT(VARCHAR(40), COUNT(*)), ''|'', CONVERT(VARCHAR(40), COUNT([MonthStart])), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST(DATEDIFF(DAY, ''20000101'', [MonthStart]) AS BIGINT)) AS DECIMAL(28, 2))), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST(DATEDIFF(DAY, ''20000101'', [MonthStart]) AS BIGINT) * CAST(DATEDIFF(DAY, ''20000101'', [MonthStart]) AS BIGINT)) AS DECIMAL(38, 2))), ''|'', CONVERT(VARCHAR(40), COUNT([Label])), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST(1 * UNICODE(LOWER(SUBSTRING(CONCAT([Label], ''..........''), 1, 1))) + 2 * UNICODE(LOWER(SUBSTRING(CONCAT([Label], ''..........''), 2, 1))) + 3 * UNICODE(LOWER(SUBSTRING(CONCAT([Label], ''..........''), 3, 1))) + 4 * UNICODE(LOWER(SUBSTRING(CONCAT([Label], ''..........''), 4, 1))) + 5 * UNICODE(LOWER(SUBSTRING(CONCAT([Label], ''..........''), 5, 1))) + 6 * UNICODE(LOWER(SUBSTRING(CONCAT([Label], ''..........''), 6, 1))) + 7 * UNICODE(LOWER(SUBSTRING(CONCAT([Label], ''..........''), 7, 1))) + 8 * UNICODE(LOWER(SUBSTRING(CONCAT([Label], ''..........''), 8, 1))) + 9 * UNICODE(LOWER(SUBSTRING(CONCAT([Label], ''..........''), 9, 1))) + 10 * UNICODE(LOWER(SUBSTRING(CONCAT([Label], ''..........''), 10, 1))) + 100000 * LEN([Label]) AS BIGINT)) AS DECIMAL(28, 2))), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST(1 * UNICODE(LOWER(SUBSTRING(CONCAT([Label], ''..........''), 1, 1))) + 2 * UNICODE(LOWER(SUBSTRING(CONCAT([Label], ''..........''), 2, 1))) + 3 * UNICODE(LOWER(SUBSTRING(CONCAT([Label], ''..........''), 3, 1))) + 4 * UNICODE(LOWER(SUBSTRING(CONCAT([Label], ''..........''), 4, 1))) + 5 * UNICODE(LOWER(SUBSTRING(CONCAT([Label], ''..........''), 5, 1))) + 6 * UNICODE(LOWER(SUBSTRING(CONCAT([Label], ''..........''), 6, 1))) + 7 * UNICODE(LOWER(SUBSTRING(CONCAT([Label], ''..........''), 7, 1))) + 8 * UNICODE(LOWER(SUBSTRING(CONCAT([Label], ''..........''), 8, 1))) + 9 * UNICODE(LOWER(SUBSTRING(CONCAT([Label], ''..........''), 9, 1))) + 10 * UNICODE(LOWER(SUBSTRING(CONCAT([Label], ''..........''), 10, 1))) + 100000 * LEN([Label]) AS BIGINT) * CAST(DATEDIFF(DAY, ''20000101'', [MonthStart]) AS BIGINT)) AS DECIMAL(38, 2))), ''|'', CONVERT(VARCHAR(40), COUNT([Orders])), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([Orders] AS BIGINT)) AS DECIMAL(28, 2))), ''|'', CONVERT(VARCHAR(40), CAST(SUM(CAST([Orders] AS BIGINT) * CAST(DATEDIFF(DAY, ''20000101'', [MonthStart]) AS BIGINT)) AS DECIMAL(38, 2)))) FROM #T8; INSERT INTO #Report VALUES (8, CASE WHEN @f = ''12|12|111582.00|1037677558.00|12|3631386.00|33766444249.00|12|49859.00|463628433.00'' THEN ''PASS'' ELSE ''FAIL'' END);';
+END TRY
+BEGIN CATCH
+    INSERT INTO #Report VALUES (8, 'FAIL');
+END CATCH;
+
+SELECT CONCAT('TESTOUT T', Task, ' ', Status) AS Result FROM #Report ORDER BY Task;

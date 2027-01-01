@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data to AI Engineer: timer and reference</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Data to AI Engineer</h1>
+  <nav aria-label="Main">
+    <a href="#timer" id="nav-timer">Study timer</a>
+    <a href="#ref" id="nav-ref">Reference</a>
+  </nav>
+</header>
+
+<main id="view-timer">
+  <section class="card">
+    <p class="muted">A day has 3 blocks of 33:33 and 1 optional block. One block still counts.</p>
+    <ol id="blocks" class="blocks"></ol>
+    <div id="clock" class="clock" role="timer">33:33</div>
+    <p id="doing" aria-live="polite"></p>
+    <div class="buttons">
+      <button id="start" class="primary">Start</button>
+      <button id="reset">Restart this block</button>
+      <button id="break">5 minute break</button>
+      <button id="done">Mark block done</button>
+    </div>
+    <label class="check"><input type="checkbox" id="sound" checked> Beep at the end</label>
+  </section>
+
+  <section class="card">
+    <h2>Problem card</h2>
+    <p class="muted">Write 1 line in each box before and after you code.</p>
+    <label>1. Understand: what goes in, what must come out?<textarea data-card="understand" rows="2"></textarea></label>
+    <label>2. Plan: which steps? Which problem like this do you know?<textarea data-card="plan" rows="2"></textarea></label>
+    <label>3. Carry out: what happened when you ran it?<textarea data-card="carry" rows="2"></textarea></label>
+    <label>4. Look back: how do you know it is right? What will you reuse?<textarea data-card="back" rows="2"></textarea></label>
+    <div class="buttons"><button id="copy-card">Copy card</button><button id="clear-card">Clear card</button></div>
+  </section>
+
+  <section class="card">
+    <h2>Where was I?</h2>
+    <label>Write the next small action before you stop.<textarea id="next" rows="2"></textarea></label>
+    <h2>Last 14 days</h2>
+    <div id="history" class="history"></div>
+    <p id="total" class="muted"></p>
+    <div class="buttons">
+      <button id="export">Export backup</button>
+      <label class="button">Import backup<input type="file" id="import" accept="application/json" hidden></label>
+    </div>
+    <p class="muted">This browser keeps your data. Export it to move to another device.</p>
+    <p id="message" aria-live="polite"></p>
+  </section>
+</main>
+
+<main id="view-ref" hidden>
+  <div class="ref">
+    <aside>
+      <label>Search all pages<input type="search" id="search" placeholder="for example: merge, NULL, retry"></label>
+      <ul id="toc"></ul>
+    </aside>
+    <article id="page"></article>
+  </div>
+</main>
+
+<noscript><p>This page needs JavaScript.</p></noscript>
+<script src="reference.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

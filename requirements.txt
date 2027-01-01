@@ -1,0 +1,8 @@
+# Packages for stage 1. Install with:  py -m pip install -r requirements.txt
+# Tested together on Python 3.13 (Linux). Not tested on Windows.
+# pyodbc is not here. Only lesson 064 (HOME) needs it, and that lesson installs it.
+duckdb>=1.0,<3
+sqlglot>=25,<31
+pandas>=2.0,<4
+pytest>=8.0,<10
+pytest-timeout>=2.2,<3
